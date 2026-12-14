@@ -120,8 +120,8 @@ binaries, with cijoe itself in a `--system-site-packages` venv.
 | `ubuntu-2604-wsl`      | Ubuntu 26.04 resolute| meld + gitk + git-gui via WSLg; .tar.gz output instead of (alongside) .img.gz |
 | `fedora-44-headless`   | Fedora 44            | -- |
 | `fedora-44-desktop`    | Fedora 44            | Sway + tuigreet + Firefox + audio/bluetooth/power-management |
-| `freebsd-14-headless`  | FreeBSD 14.4-RELEASE | -- (C/C++/Python; apply.sh runs via nuageinit + a base64 tarball; Rust/Zig opt-in) |
-| `freebsd-15-headless`  | FreeBSD 15.0-RELEASE | -- (C/C++/Python; apply.sh runs via nuageinit + a base64 tarball; Rust/Zig opt-in) |
+| `freebsd-14-headless`  | FreeBSD 14.5-RELEASE | -- (C/C++/Python; apply.sh runs via nuageinit + a base64 tarball; Rust/Zig opt-in) |
+| `freebsd-15-headless`  | FreeBSD 15.2-RELEASE | -- (C/C++/Python; apply.sh runs via nuageinit + a base64 tarball; Rust/Zig opt-in) |
 
 `ubuntu-2610-rocm` carries only archive packages, the kernel's own ionic
 drivers among them. It is flashed onto real machines too, so drivers

@@ -1,5 +1,5 @@
 #cloud-config
-# nosi base : FreeBSD 14.4-RELEASE. Default credentials: operator account
+# nosi base : FreeBSD 14.5-RELEASE. Default credentials: operator account
 # `odus` with password `odus.321`, root locked, SSH password auth on.
 # Per-instance SSH identity: host keys stripped at end of init,
 # regenerated on first boot.
@@ -121,7 +121,7 @@ runcmd:
   # Disable firstboot_freebsd_update. The BASIC-CLOUDINIT base image
   # ships with firstboot_freebsd_update_enable=YES, so the consumer's
   # first boot would pull the entire patch backlog
-  # (14.4-RELEASE -> 14.4-RELEASE-pXX = thousands of binary patches)
+  # (14.5-RELEASE -> 14.5-RELEASE-pXX = thousands of binary patches)
   # from update.FreeBSD.org before LOGIN, gated by KEYWORD: firstboot
   # against the same /firstboot sentinel that runs nosi_clock_from_http
   # and nosi_firstboot_inventory. On a CI runner that easily exceeds
@@ -136,7 +136,7 @@ runcmd:
   # distribution for the running release (~250 MB compressed, extracts
   # to /usr/src at ~1.5 GB). nuageinit's runcmd PATH is sane enough
   # that `fetch` and `tar` resolve.
-  - fetch -o /tmp/src.txz https://download.freebsd.org/releases/amd64/14.4-RELEASE/src.txz
+  - fetch -o /tmp/src.txz https://download.freebsd.org/releases/amd64/14.5-RELEASE/src.txz
   - tar -C / -xpf /tmp/src.txz
   - rm -f /tmp/src.txz
 

@@ -1,4 +1,4 @@
-# nosi base image : FreeBSD 15.0-RELEASE
+# nosi base image : FreeBSD 15.2-RELEASE
 #
 # Usage (from repo root, the Makefile cd's into cijoe/):
 #   make build VARIANT=freebsd-15-headless
@@ -42,8 +42,8 @@ system_label = "x86_64"
 # diskimage_build.py detects the .raw.xz suffix and decompresses +
 # converts to qcow2 on first download (cached as a sibling .qcow2 in
 # the cloud cache dir so re-runs are fast).
-cloud.url = "https://download.freebsd.org/releases/VM-IMAGES/15.0-RELEASE/amd64/Latest/FreeBSD-15.0-RELEASE-amd64-BASIC-CLOUDINIT-ufs.raw.xz"
-cloud.path = "{{ local.env.HOME }}/system_imaging/cloud/FreeBSD-15.0-RELEASE-amd64-BASIC-CLOUDINIT-ufs.raw.xz"
+cloud.url = "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.raw.xz"
+cloud.path = "{{ local.env.HOME }}/system_imaging/cloud/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.raw.xz"
 # Relative paths resolve from repo root (diskimage_build.py uses Path.cwd().parent).
 cloud.metadata_path = "nosi-media/auxiliary/cloudinit-metadata.meta"
 cloud.userdata_path = "nosi-media/auxiliary/cloudinit-headless-freebsd-15.user"
