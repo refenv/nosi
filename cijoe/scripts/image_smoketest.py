@@ -1022,6 +1022,14 @@ def _run_assertions(
             "systemctl is-enabled sshd.service",
             lambda rc, out: (out == "enabled", out),
         )
+        # Step 28 opens ssh and the mosh UDP range only when firewall-cmd
+        # exists, and no image ships firewalld. When one does, that block
+        # needs an assertion that the rules took effect.
+        check(
+            "firewalld absent (step 28 firewall rules untested)",
+            "command -v firewall-cmd || echo absent",
+            lambda rc, out: (out == "absent", out),
+        )
     else:
         check(
             "ssh.service or ssh.socket is-enabled",
