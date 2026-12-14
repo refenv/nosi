@@ -200,6 +200,8 @@ def _run_checks(cijoe, mnt: Path, variant: str, failures: list[str]) -> None:
     # offline as the absence of the multi-user.target.wants/ enable link.
     if not _exists(cijoe, mnt / "usr/bin/wg"):
         failures.append("/usr/bin/wg missing (wireguard-tools baseline package)")
+    if not _exists(cijoe, mnt / "usr/bin/mosh-server"):
+        failures.append("/usr/bin/mosh-server missing (mosh baseline package)")
     if not _exists(cijoe, mnt / "usr/local/sbin/tailscaled"):
         failures.append("/usr/local/sbin/tailscaled missing (step 20)")
     if _exists(cijoe, mnt / "etc/systemd/system/multi-user.target.wants/tailscaled.service"):

@@ -206,7 +206,7 @@ for u in "${ssh_units[@]}"; do
     fi
 done
 
-# ---- firewall: allow SSH (Fedora ships firewalld; Debian doesn't) ----
+# ---- firewall: allow SSH and mosh (Fedora ships firewalld; Debian doesn't) ----
 # Fedora's base carries firewalld enabled by default. The cloud zone
 # usually permits ssh already, but a more restrictive default zone
 # silently blocks ``ssh`` even though sshd is up and listening. Add the
@@ -220,6 +220,12 @@ if command -v firewall-cmd >/dev/null 2>&1; then
         nosi_info "firewalld: ssh service allowed (permanent)"
     else
         nosi_warn "firewalld present but adding ssh service failed (non-fatal)"
+    fi
+    # mosh-server binds the first free UDP port in this range.
+    if firewall-cmd --permanent --add-port=60000-61000/udp >/dev/null 2>&1; then
+        nosi_info "firewalld: mosh UDP 60000-61000 allowed (permanent)"
+    else
+        nosi_warn "firewalld present but opening the mosh UDP range failed (non-fatal)"
     fi
 fi
 
