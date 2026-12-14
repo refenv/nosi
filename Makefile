@@ -30,8 +30,8 @@ help:
 	@echo "  ubuntu-2610-rocm      Ubuntu 26.10 stonking + ROCm 10 + RDMA userspace"
 	@echo "  fedora-44-headless    Fedora 44 -> derives fedora-44-desktop + fedora-44-lxc"
 	@echo "  arch-headless         Arch Linux rolling (minimal netboot base; NO dev toolchain)"
-	@echo "  freebsd-14-headless   FreeBSD 14.4-RELEASE (Phase 1 scaffold)"
-	@echo "  freebsd-15-headless   FreeBSD 15.0-RELEASE (Phase 1 scaffold)"
+	@echo "  freebsd-14-headless   FreeBSD 14.5-RELEASE (Phase 1 scaffold)"
+	@echo "  freebsd-15-headless   FreeBSD 15.2-RELEASE (Phase 1 scaffold)"
 	@echo
 	@echo "Raspberry Pi (arm64; chroot bake, use 'make build-rpi' not 'make build'):"
 	@echo "  rpios-13-headless     Raspberry Pi OS for Pi 4 + Pi 5 -> derives rpios-13-desktop"
