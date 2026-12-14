@@ -129,6 +129,3 @@ variants:
   freebsd-15-headless:
     shape: headless
     flashable: true
-    # FreeBSD 15's 2026Q4 quarterly package set lacks dwarves (pahole), so
-    # the bake fails step 06. Unpause once quarterly carries it again.
-    paused: true
