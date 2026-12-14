@@ -145,6 +145,27 @@ runcmd:
   # debug symbols for the cloud image's kernel.
   - rm -rf /usr/lib/debug
 
+  # The FreeBSD:15:amd64 quarterly package set has lacked dwarves (pahole)
+  # since 2026-10, so the packages: install above skips it. devel/dwarves on
+  # the 2026Q4 ports branch fails to build on 15.1 and later: its compat
+  # stub for tdestroy(3) conflicts with search.h. Ports commit cf9ff957e
+  # "devel/dwarves: fix build on FreeBSD 15.1" fixed the guard on main but
+  # was not merged to 2026Q4. Build the 2026Q4 port with that one-line fix
+  # applied, with its dependencies taken as quarterly packages. A partial
+  # clone of Mk/, Templates/, Keywords/, devel/dwarves and lang/python312,
+  # whose Makefile.version USES=python reads, keeps the fetch at ~30 MB. Each
+  # line is gated on dwarves being absent, so this does nothing once
+  # quarterly carries the package again; remove it then. gnulib is only
+  # needed at extract time. It is deleted by name, since nuageinit marks its
+  # packages automatic and pkg autoremove would delete cppcheck.
+  - pkg info -e dwarves || pkg install -y gnulib argp-standalone elfutils libepoll-shim
+  - pkg info -e dwarves || env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin git clone -q --depth 1 --filter=blob:none --sparse --branch 2026Q4 https://git.FreeBSD.org/ports.git /tmp/ports
+  - pkg info -e dwarves || env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin git -C /tmp/ports sparse-checkout set Mk Templates Keywords lang/python312 devel/dwarves
+  - pkg info -e dwarves || sed -i '' 's/__FreeBSD_version < 1600000/__FreeBSD_version < 1500506/' /tmp/ports/devel/dwarves/files/freebsd_compat.h
+  - pkg info -e dwarves || env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin make -C /tmp/ports/devel/dwarves PORTSDIR=/tmp/ports DISTDIR=/tmp/ports/distfiles BATCH=yes install clean
+  - rm -rf /tmp/ports
+  - pkg info -e gnulib && pkg delete -y gnulib
+
   # Light cleanup; pkg cache is the main thing worth dropping.
   - pkg clean -aqy
 

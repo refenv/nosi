@@ -673,6 +673,14 @@ def _run_assertions(
             "done && echo ok",
             lambda rc, out: (out == "ok", out or f"exit {rc}"),
         )
+        # freebsd-15-headless builds dwarves from ports when quarterly lacks
+        # it; running pahole proves the build installed it with its shared
+        # libraries in place, and pkg info that pkg tracks it.
+        check(
+            "pahole runs and dwarves is a registered package",
+            "pahole --version && pkg info -e dwarves && echo ok",
+            lambda rc, out: (rc == 0 and out.endswith("ok"), out or f"exit {rc}"),
+        )
         check(
             "/usr/src kernel source tree present (headless essential)",
             "test -f /usr/src/sys/conf/kern.pre.mk && test -d /usr/src/sys/dev && echo ok",
