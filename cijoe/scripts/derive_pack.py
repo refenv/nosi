@@ -555,6 +555,8 @@ cd "$1" || { echo "CONTRACT FAIL: cannot cd into rootfs"; exit 2; }
 [ -f etc/nosi-metadata.json ] || fail "/etc/nosi-metadata.json missing"
 grep -q '^odus:' etc/passwd || fail "operator 'odus' missing from /etc/passwd"
 [ -x usr/local/bin/hx ] || fail "/usr/local/bin/hx missing or not executable"
+# The mosh client is why a WSL distro carries mosh: it connects out from there.
+[ -x usr/bin/mosh ] || fail "/usr/bin/mosh missing (mosh baseline package)"
 exit $rc
 """
 

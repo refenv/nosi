@@ -43,7 +43,7 @@ pkg)
         git git-lfs curl wget jq errno python3
         bash gmake cmake ninja meson pkgconf pahole
         hx zellij btop rg fd fzf direnv gh delta
-        wg ipmitool
+        wg ipmitool mosh-server
     )
     ;;
 pacman)
@@ -90,6 +90,7 @@ pacman)
         clang
         pahole
         ipmitool
+        mosh-server
         qemu-img
         qemu-system-aarch64
     )

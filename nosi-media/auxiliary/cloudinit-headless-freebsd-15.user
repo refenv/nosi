@@ -81,6 +81,7 @@ packages:
   - git-lfs
   - htop
   - ipmitool             # IPMI / BMC: lights-out mgmt, sensors, SEL on servers
+  - mosh                 # roaming SSH: sessions survive sleep and network changes (UDP 60000-61000)
   - jq
   - moreutils            # errno/sponge/ts/chronic/ifne/vidir shell helpers
   - ripgrep

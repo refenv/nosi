@@ -192,6 +192,7 @@ packages:
   - dmidecode
   - hdparm
   - ipmitool            # IPMI / BMC: lights-out mgmt, sensors, SEL on servers
+  - mosh                # roaming SSH: sessions survive sleep and network changes (UDP 60000-61000)
   - lshw
   - nvme-cli
   - pciutils

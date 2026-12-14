@@ -113,6 +113,7 @@ skopeo
 dmidecode
 hdparm
 ipmitool
+mosh
 lshw
 nvme-cli
 pciutils

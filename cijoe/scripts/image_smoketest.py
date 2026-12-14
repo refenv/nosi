@@ -563,6 +563,17 @@ def _run_assertions(
         ok, detail = predicate(rc, out)
         results.append((ok, name, detail))
 
+    def check_mosh() -> None:
+        # Start mosh-server as the mosh client does over ssh, passing the
+        # client's locale with -l; it fails here if the image has no UTF-8
+        # locale. The server detaches, so stop it after reading its banner.
+        check(
+            "mosh-server starts and prints MOSH CONNECT",
+            "mosh-server new -i 127.0.0.1 -l LANG=C.UTF-8 2>&1 | grep -o 'MOSH CONNECT [0-9]*'; "
+            "pkill -x mosh-server; true",
+            lambda rc, out: (out.startswith("MOSH CONNECT"), out or "no MOSH CONNECT line"),
+        )
+
     # ---- universal: metadata file exists, parses, has the right variant ---
     # Every variant must emit /etc/nosi-metadata.json (all variants now via
     # step 98-metadata -- Linux through python, FreeBSD through jq). The
@@ -681,6 +692,7 @@ def _run_assertions(
             "pahole --version && pkg info -e dwarves && echo ok",
             lambda rc, out: (rc == 0 and out.endswith("ok"), out or f"exit {rc}"),
         )
+        check_mosh()
         check(
             "/usr/src kernel source tree present (headless essential)",
             "test -f /usr/src/sys/conf/kern.pre.mk && test -d /usr/src/sys/dev && echo ok",
@@ -944,6 +956,7 @@ def _run_assertions(
         "command -v wg >/dev/null 2>&1 && echo ok",
         lambda rc, out: (out == "ok", out or "missing wg"),
     )
+    check_mosh()
 
     # ---- on-box health check (step 95) ------------------------------------
     # nosi-selfcheck is the operator's "did the box come up healthy?" tool;
