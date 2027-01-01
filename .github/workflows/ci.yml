@@ -1,0 +1,122 @@
+---
+name: ci
+
+# A pull request runs style and smoketest on every push. The gates bake the
+# images of one family each, and run in the merge queue, or on the pull
+# request when somebody comments '/gates:now'. See refenv/gha-gates.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      tree: ${{ steps.plan.outputs.tree }}
+    steps:
+    - id: plan
+      uses: refenv/gha-gates/plan@v1
+
+  # Required in every run
+  style:
+    needs: plan
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    # Every hook of .pre-commit-config.yaml over the full tree, as `make lint`
+    - uses: pre-commit/action@v3.0.1
+
+  smoketest:
+    needs: plan
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - run: pip install pytest pyyaml
+    - run: pytest tests/ -q
+
+  # The gates, which run when they are selected
+  builds-debian:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.run).builds-debian
+    uses: ./.github/workflows/bake.yml
+    with:
+      family: debian
+      publish: false
+
+  builds-ubuntu:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.run).builds-ubuntu
+    uses: ./.github/workflows/bake.yml
+    with:
+      family: ubuntu
+      publish: false
+
+  builds-fedora:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.run).builds-fedora
+    uses: ./.github/workflows/bake.yml
+    with:
+      family: fedora
+      publish: false
+
+  builds-freebsd:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.run).builds-freebsd
+    uses: ./.github/workflows/bake.yml
+    with:
+      family: freebsd
+      publish: false
+
+  builds-arch:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.run).builds-arch
+    uses: ./.github/workflows/bake.yml
+    with:
+      family: arch
+      publish: false
+
+  builds-rpi:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.run).builds-rpi
+    uses: ./.github/workflows/bake.yml
+    with:
+      family: rpi
+      publish: false
+
+  # In the merge queue the action sets 'ci-result' as a status, which stays
+  # pending while a failed gate runs again, so the job has another name there
+  ci-result:
+    name: ${{ github.event_name == 'merge_group' && 'verdict' || 'ci-result' }}
+    needs: [plan, style, smoketest, builds-debian, builds-ubuntu, builds-fedora, builds-freebsd, builds-arch, builds-rpi]
+    if: always() && github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+    - uses: refenv/gha-gates/verdict@v1
+      with:
+        needs: ${{ toJSON(needs) }}

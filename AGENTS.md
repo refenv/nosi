@@ -22,7 +22,8 @@ cijoe/tasks/              build.yaml (QEMU bake) and build-rpi.yaml (chroot bake
 cijoe/scripts/            the pipeline steps; image_smoketest.py is the contract
 tools/gen_catalog.py      catalog.toml and image descriptions from variants.yml
 tests/                    pytest units for the Python helpers
-.github/workflows/        lint.yml, build.yml (bake + publish), docs.yml
+.github/workflows/        ci.yml (pull requests), bake.yml, build.yml (publish), docs.yml
+.github/gates.yml         the gates of ci.yml and the files that select them
 ```
 
 ## Build model
@@ -37,8 +38,10 @@ target's kernel when it is a SHAPE step. Write files through
 `apply.sh` is fail-fast; `99-motd.sh` running is the proof every step did.
 
 Adding a variant touches `variants.yml`, `descriptions/`, the matrix in
-`.github/workflows/build.yml` and, for a base, `cijoe/configs/` and
-`nosi-media/auxiliary/`. The matrix and the registry must stay in sync; the
+the `matrix` job of `.github/workflows/bake.yml` and, for a base,
+`cijoe/configs/` and `nosi-media/auxiliary/`. A new distribution also needs
+a gate in `.github/gates.yml` and `.github/workflows/ci.yml`, and a label
+`gate:builds-<distro>`. The matrix and the registry must stay in sync; the
 publish step fails loudly when they do not.
 
 Names are `<distro>-<version>-<shape>`, and tooling reads the shape from the
@@ -54,14 +57,22 @@ desktop.
 
 ```
 make hooks                   # once: pre-commit (ruff, shellcheck, hygiene)
-make lint                    # what CI's lint job runs
-pytest tests/ -q             # what CI's unit-tests job runs
+make lint                    # what CI's style job runs
+pytest tests/ -q             # what CI's smoketest job runs
 make build VARIANT=<base>    # full bake; needs KVM, and sudo for derives
 ```
 
 A full bake takes tens of minutes and needs KVM, so most changes are
-verified by CI's `build-images` run on the pull request. Every change to
-`provision/` should come with an assertion in
+verified by the gates of the `ci` workflow on the pull request. Each gate,
+`builds-debian`, `builds-ubuntu`, `builds-fedora`, `builds-freebsd`,
+`builds-arch` and `builds-rpi`, bakes, smoketests and derives the variants
+of one distribution. Opening a pull request, or marking a draft ready for
+review, adds the labels of the gates whose files it changes, as
+`.github/gates.yml` lists them. The gates run only after a comment
+`/gates:now`, and after a later push only when the comment is repeated.
+Only `style` and `smoketest` run on every push.
+
+Every change to `provision/` should come with an assertion in
 `cijoe/scripts/image_smoketest.py` (or the desktop or Proxmox smoketest),
 since that is the only thing that boots the image. Hardware behaviour (BMC
 SOL, real NICs, multi-UART boards) is not reachable in QEMU; say so in the
@@ -74,9 +85,10 @@ newer image.
 
 `build-images` publishes to GHCR on every push to `main`, on schedule and on
 `workflow_dispatch`. Never dispatch it on `main` to diagnose something; open
-a throwaway pull request instead, which builds without publishing. A push
-that touches only `docs/**`, `README.md`, `AGENTS.md` or `LICENSE` skips the
-bake; anything else rebuilds the fleet.
+a throwaway pull request instead, label the gates it needs and comment
+`/gates:now`. The gates bake without publishing. A push that touches only
+`docs/**`, `README.md`, `AGENTS.md` or `LICENSE` skips the bake; anything
+else rebuilds the fleet.
 
 cijoe logs at ERROR by default, so `log.info` in a cijoe script never shows
 in CI. Write smoketest verdicts and diagnostics at ERROR. `cijoe-output/`
