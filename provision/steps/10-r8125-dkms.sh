@@ -72,7 +72,10 @@ nosi_require_root
 
 case "$NOSI_PKGMGR" in
 apt)
-    nosi_pkg_install dkms "linux-headers-$(uname -r)" || true
+    nosi_pkg_install dkms
+    # Separate from dkms: once a point release moves the archive past the
+    # cloud image's kernel, the running kernel's headers no longer exist.
+    nosi_pkg_install "linux-headers-$(uname -r)" || true
     for img_meta in linux-image-amd64 linux-image-cloud-amd64 \
                     linux-image-virtual linux-image-generic; do
         if nosi_pkg_installed "$img_meta"; then
